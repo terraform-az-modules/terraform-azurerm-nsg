@@ -1,10 +1,6 @@
 provider "azurerm" {
   features {}
-}
-
-provider "azurerm" {
-  features {}
-  alias = "peer"
+  storage_use_azuread = true
 }
 
 ##-----------------------------------------------------------------------------
@@ -40,7 +36,7 @@ module "vnet" {
 # ------------------------------------------------------------------------------
 module "subnet" {
   source               = "terraform-az-modules/subnet/azurerm"
-  version              = "1.0.3"
+  version              = "1.0.4"
   environment          = "dev"
   label_order          = ["name", "environment", "location"]
   resource_group_name  = module.resource_group.resource_group_name
@@ -60,7 +56,7 @@ module "subnet" {
 ##-----------------------------------------------------------------------------
 module "log-analytics" {
   source                      = "terraform-az-modules/log-analytics/azurerm"
-  version                     = "2.1.0"
+  version                     = "2.1.1"
   name                        = "core"
   environment                 = "dev"
   label_order                 = ["name", "environment", "location"]
@@ -75,17 +71,18 @@ module "log-analytics" {
 ## Storage account in which network security group flow log will be received.
 ##-----------------------------------------------------------------------------
 module "storage" {
-  providers = {
-    azurerm.main_sub = azurerm
-    azurerm.dns_sub  = azurerm.peer
-  }
-  source               = "clouddrove/storage/azure"
-  version              = "1.2.1"
-  name                 = "core"
-  environment          = "dev"
-  resource_group_name  = module.resource_group.resource_group_name
-  location             = module.resource_group.resource_group_location
-  storage_account_name = "mystorage42343432"
+  source                    = "terraform-az-modules/storage/azurerm"
+  version                   = "4.0.0"
+  name                      = "core"
+  environment               = "dev"
+  label_order               = ["name", "environment", "location"]
+  resource_group_name       = module.resource_group.resource_group_name
+  location                  = module.resource_group.resource_group_location
+  storage_account_name      = "mystorage42343432"
+  account_kind              = "StorageV2"
+  account_tier              = "Standard"
+  account_replication_type  = "LRS"
+  shared_access_key_enabled = false
   containers_list = [
     { name = "app-test", access_type = "private" },
     { name = "app2", access_type = "private" },
@@ -96,8 +93,6 @@ module "storage" {
   tables                            = ["table1"]
   queues                            = ["queue1"]
   management_policy_enable          = true
-  virtual_network_id                = module.vnet.vnet_id
-  subnet_id                         = module.subnet.subnet_ids.subnet1
   enable_diagnostic                 = false
   enable_advanced_threat_protection = false
 }

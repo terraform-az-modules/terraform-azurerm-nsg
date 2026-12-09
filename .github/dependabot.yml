@@ -34,7 +34,7 @@ updates:
     # Overrides default major/minor/patch labels
     labels:
       - "dependencies"
-    # Allow up to 3 open pull requests for pip dependencies
+    # Allow up to 3 open pull requests for Terraform dependencies
     open-pull-requests-limit: 3
 
   - package-ecosystem: "terraform" # See documentation for possible values
@@ -51,11 +51,11 @@ updates:
     # Overrides default major/minor/patch labels
     labels:
       - "dependencies"
-    # Allow up to 3 open pull requests for pip dependencies
+    # Allow up to 3 open pull requests for Terraform dependencies
     open-pull-requests-limit: 3
 
   - package-ecosystem: "terraform" # See documentation for possible values
-    directory: "/examples/nsg_with_flow_logs" # Location of package manifests
+    directory: "/examples/basic" # Location of package manifests
     schedule:
       interval: "daily"
     # Add assignees
@@ -68,5 +68,5 @@ updates:
     # Overrides default major/minor/patch labels
     labels:
       - "dependencies"
-    # Allow up to 3 open pull requests for pip dependencies
+    # Allow up to 3 open pull requests for Terraform dependencies
     open-pull-requests-limit: 3

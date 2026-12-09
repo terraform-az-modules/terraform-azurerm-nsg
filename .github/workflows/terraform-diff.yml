@@ -8,6 +8,11 @@ on:
 jobs:
   complete-example:
     if: github.actor != 'dependabot[bot]'
+    permissions:
+      id-token: write
+      contents: read
+      pull-requests: write
+      issues: write
     uses: clouddrove/github-shared-workflows/.github/workflows/tf-diff-checks.yml@v2
     with:
       provider: 'azurerm'

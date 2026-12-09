@@ -14,6 +14,6 @@ output "tags" {
 }
 
 output "network_security_group_id" {
-  value       = azurerm_network_security_group.nsg[0].id
+  value       = try(azurerm_network_security_group.nsg[0].id, null)
   description = "The ID of network security group"
 }

@@ -6,6 +6,12 @@ on:
       - opened
       - synchronize
 
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+  pull-requests: write
+
 jobs:
   checkov:
     if: github.actor != 'dependabot[bot]'

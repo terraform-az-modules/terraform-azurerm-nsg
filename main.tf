@@ -36,23 +36,25 @@ resource "azurerm_network_security_group" "nsg" {
 # Inbound NSG Rules – Manage granular inbound traffic control with flexible rule definitions
 ##-----------------------------------------------------------------------------
 resource "azurerm_network_security_rule" "inbound" {
-  for_each                     = var.enabled ? { for rule in var.inbound_rules : rule.name => rule } : {}
-  resource_group_name          = var.resource_group_name
-  network_security_group_name  = azurerm_network_security_group.nsg[0].name
-  direction                    = "Inbound"
-  name                         = each.value.name
-  priority                     = each.value.priority
-  access                       = each.value.access
-  protocol                     = each.value.protocol
-  source_address_prefix        = lookup(each.value, "source_address_prefix", null)   // To be passed when only one source address or all address has to be passed or tag has to be passed
-  source_address_prefixes      = lookup(each.value, "source_address_prefixes", null) // to be passed when 2 or more but not all address has to be passed
-  source_port_range            = lookup(each.value, "source_port_range", "*") == "*" ? "*" : null
-  source_port_ranges           = lookup(each.value, "source_port_range", "*") == "*" ? null : split(",", each.value.source_port_range)
-  destination_address_prefix   = lookup(each.value, "destination_address_prefix", "*")    // To be passed when only one source address or all address has to be passed or tag has to be passed
-  destination_address_prefixes = lookup(each.value, "destination_address_prefixes", null) // to be passed when 2 or more but not all address has to be passed
-  destination_port_range       = lookup(each.value, "destination_port_range", null) == "*" ? "*" : null
-  destination_port_ranges      = lookup(each.value, "destination_port_range", "*") == "*" ? null : split(",", each.value.destination_port_range)
-  description                  = lookup(each.value, "description", null)
+  for_each                    = var.enabled ? { for rule in var.inbound_rules : rule.name => rule } : {}
+  resource_group_name         = var.resource_group_name
+  network_security_group_name = azurerm_network_security_group.nsg[0].name
+  direction                   = "Inbound"
+  name                        = each.value.name
+  priority                    = each.value.priority
+  access                      = each.value.access
+  protocol                    = each.value.protocol
+  # Rule attributes are optional() object attributes: always present, null when unset, so
+  # lookup() defaults never apply. coalesce() gives an unset port range its "*" default.
+  source_address_prefix        = each.value.source_address_prefix   // one address, all addresses or a service tag
+  source_address_prefixes      = each.value.source_address_prefixes // two or more addresses
+  source_port_range            = coalesce(each.value.source_port_range, "*") == "*" ? "*" : null
+  source_port_ranges           = coalesce(each.value.source_port_range, "*") == "*" ? null : split(",", each.value.source_port_range)
+  destination_address_prefix   = each.value.destination_address_prefixes == null ? coalesce(each.value.destination_address_prefix, "*") : each.value.destination_address_prefix
+  destination_address_prefixes = each.value.destination_address_prefixes // two or more addresses
+  destination_port_range       = coalesce(each.value.destination_port_range, "*") == "*" ? "*" : null
+  destination_port_ranges      = coalesce(each.value.destination_port_range, "*") == "*" ? null : split(",", each.value.destination_port_range)
+  description                  = each.value.description
 
   timeouts {
     create = var.create
@@ -66,23 +68,25 @@ resource "azurerm_network_security_rule" "inbound" {
 # Outbound NSG Rules – Manage granular outbound traffic control with flexible rule definitions
 ##-----------------------------------------------------------------------------
 resource "azurerm_network_security_rule" "outbound" {
-  for_each                     = var.enabled ? { for rule in var.outbound_rules : rule.name => rule } : {}
-  resource_group_name          = var.resource_group_name
-  network_security_group_name  = azurerm_network_security_group.nsg[0].name
-  direction                    = "Outbound"
-  name                         = each.value.name
-  priority                     = each.value.priority
-  access                       = each.value.access
-  protocol                     = each.value.protocol
-  source_address_prefix        = lookup(each.value, "source_address_prefix", null)   // To be passed when only one source address or all address has to be passed or tag has to be passed
-  source_address_prefixes      = lookup(each.value, "source_address_prefixes", null) // to be passed when 2 or more but not all address has to be passed
-  source_port_range            = lookup(each.value, "source_port_range", "*") == "*" ? "*" : null
-  source_port_ranges           = lookup(each.value, "source_port_range", "*") == "*" ? null : split(",", each.value.source_port_range)
-  destination_address_prefix   = lookup(each.value, "destination_address_prefix", "*")    // To be passed when only one source address or all address has to be passed or tag has to be passed
-  destination_address_prefixes = lookup(each.value, "destination_address_prefixes", null) // to be passed when 2 or more but not all address has to be passed
-  destination_port_range       = lookup(each.value, "destination_port_range", null) == "*" ? "*" : null
-  destination_port_ranges      = lookup(each.value, "destination_port_range", "*") == "*" ? null : split(",", each.value.destination_port_range)
-  description                  = lookup(each.value, "description", null)
+  for_each                    = var.enabled ? { for rule in var.outbound_rules : rule.name => rule } : {}
+  resource_group_name         = var.resource_group_name
+  network_security_group_name = azurerm_network_security_group.nsg[0].name
+  direction                   = "Outbound"
+  name                        = each.value.name
+  priority                    = each.value.priority
+  access                      = each.value.access
+  protocol                    = each.value.protocol
+  # Rule attributes are optional() object attributes: always present, null when unset, so
+  # lookup() defaults never apply. coalesce() gives an unset port range its "*" default.
+  source_address_prefix        = each.value.source_address_prefix   // one address, all addresses or a service tag
+  source_address_prefixes      = each.value.source_address_prefixes // two or more addresses
+  source_port_range            = coalesce(each.value.source_port_range, "*") == "*" ? "*" : null
+  source_port_ranges           = coalesce(each.value.source_port_range, "*") == "*" ? null : split(",", each.value.source_port_range)
+  destination_address_prefix   = each.value.destination_address_prefixes == null ? coalesce(each.value.destination_address_prefix, "*") : each.value.destination_address_prefix
+  destination_address_prefixes = each.value.destination_address_prefixes // two or more addresses
+  destination_port_range       = coalesce(each.value.destination_port_range, "*") == "*" ? "*" : null
+  destination_port_ranges      = coalesce(each.value.destination_port_range, "*") == "*" ? null : split(",", each.value.destination_port_range)
+  description                  = each.value.description
 
   timeouts {
     create = var.create
